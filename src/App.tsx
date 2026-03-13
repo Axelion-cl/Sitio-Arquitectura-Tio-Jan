@@ -107,9 +107,6 @@ function App() {
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-white mb-3">
               Contáctenos
             </h2>
-            <p className="text-neutral-500 text-sm">
-              ¿Tiene un proyecto en mente? Estamos disponibles para conversar.
-            </p>
           </div>
 
           {!submitted ? (
