@@ -1,15 +1,7 @@
-import { useState, useRef, type FormEvent } from 'react'
-import emailjs from '@emailjs/browser'
+import { useState, type FormEvent } from 'react'
 import { GridPattern } from '@/components/ui/grid-pattern'
 
-// ─── EmailJS Configuration ───
-// Reemplaza estos valores con los de tu cuenta de EmailJS (https://emailjs.com)
-const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID'   // Ej: 'service_abc123'
-const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID' // Ej: 'template_xyz789'
-const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY'    // Ej: 'aBcDeFgHiJkLmN'
-
 function App() {
-  const formRef = useRef<HTMLFormElement>(null)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,21 +14,26 @@ function App() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!formRef.current) return
 
     setSending(true)
     setError(false)
 
     try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        EMAILJS_PUBLIC_KEY,
-      )
+      const response = await fetch('/enviar.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      if (!response.ok) {
+         throw new Error('Error enviando el correo')
+      }
+
       setSubmitted(true)
     } catch (err) {
-      console.error('EmailJS error:', err)
+      console.error('Error:', err)
       setError(true)
     } finally {
       setSending(false)
@@ -116,7 +113,7 @@ function App() {
           </div>
 
           {!submitted ? (
-            <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="contact-name" className="block text-xs uppercase tracking-widest text-neutral-500 mb-2">
